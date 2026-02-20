@@ -11,7 +11,10 @@ const target = mode === 'production' ? 'browserslist' : 'web'
 const config: Configuration = {
   mode,
   target,
-  entry: path.resolve(__dirname, './src/index.tsx'),
+  entry: {
+    telemetry: path.resolve(__dirname, './src/log-info-before-react-script.ts'),
+    main: path.resolve(__dirname, './src/index.tsx')
+  },
   devtool: 'source-map',
   devServer: {
     static: './dist',
@@ -21,7 +24,9 @@ const config: Configuration = {
   plugins: [
     new HtmlWebpackPlugin({
       template: path.resolve(__dirname, './public/index.html'),
-      filename: 'index.html'
+      filename: 'index.html',
+      chunks: ['telemetry', 'main'],
+      scriptLoading: 'blocking'
     })
   ],
   module: {
@@ -54,7 +59,7 @@ const config: Configuration = {
     extensions: ['.ts', '.js', '.tsx', '.jsx'],
   },
   output: {
-    filename: '[chunkhash].bundle.js',
+    filename: '[name].[chunkhash].bundle.js',
     path: path.resolve(__dirname, 'dist'),
     assetModuleFilename: "images/[hash][ext][query]",
     clean: true
